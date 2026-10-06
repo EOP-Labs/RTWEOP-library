@@ -10,6 +10,8 @@ struct gameOffsets
 	DWORD camera                                              = NULL;
 	DWORD mod                                                 = NULL;
 	DWORD gameSaveStruct                                      = NULL;
+	DWORD loadFile                                            = NULL;
+	DWORD saveFile                                            = NULL;
 	///new_event.cpp
 	DWORD onGameInit                                          = NULL;
 	DWORD onReadEDU                                           = NULL;

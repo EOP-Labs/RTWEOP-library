@@ -1,4 +1,4 @@
-///////////////////////////////////////////////////////////////////////////////////////////////////////////////
+п»ї///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
@@ -19,7 +19,6 @@ using namespace std;
 typedef unsigned char undefined;
 typedef unsigned char uchar;
 
-uint32_t cameraAddress;
 uint32_t battleAddress;
 uint32_t gDataAllAddress;
 
@@ -128,7 +127,7 @@ static string getBattleAlliance(bool isDefender)
 
             if (qa.battle->battleType == SIEGE && !side.isDefender || qa.battle->battleType == SALLY && side.isDefender)
             {
-                captureSettlementSideID = s;  // временное решение   
+                captureSettlementSideID = s;  // РІСЂРµРјРµРЅРЅРѕРµ СЂРµС€РµРЅРёРµ   
             }
 
         }
@@ -412,8 +411,8 @@ static void createBattleFile(int state)
         "; >>>> start of battle section <<<<\n"
         "battle	" + to_string(battle->xCoord) + ", " + to_string(battle->yCoord) + "\n\n"
 
-        ";constant_weather_and_time ( day_time 9.00, year_day 90, mediterranean_summer,	hazy )			;;; the weather and time do not change / погода и время не меняются\n"
-        "variable_weather_and_time ( day_time 12.00, year_day 0, duration	00.00, weather_seed	0 )		;;; the weather and time are changing / погода и время меняются\n"
+        ";constant_weather_and_time ( day_time 9.00, year_day 90, mediterranean_summer,	hazy )			;;; the weather and time do not change / РїРѕРіРѕРґР° Рё РІСЂРµРјСЏ РЅРµ РјРµРЅСЏСЋС‚СЃСЏ\n"
+        "variable_weather_and_time ( day_time 12.00, year_day 0, duration	00.00, weather_seed	0 )		;;; the weather and time are changing / РїРѕРіРѕРґР° Рё РІСЂРµРјСЏ РјРµРЅСЏСЋС‚СЃСЏ\n"
         "playable_area_dimensions 1850 1850																;;; maximum: 2000 2000\n\n"
 
         "home_faction	" + battle->sides[0].armies[0].stack->faction->factSmDescr->facName + "\n";
@@ -577,7 +576,7 @@ namespace battle_create
         qa.selectGeneral = NULL;
 
 
-        if (startSettings.gameVersion == 2)// если это Steam версия - временно   
+        if (startSettings.gameVersion == 2)
         {
             qa.battle = reinterpret_cast<battleDataS*>(memory::Read(gameWindow.RomeTW_ALX_exe + 0x014E3E20));
         //  helper_functions::getGameDataAll();
@@ -705,13 +704,15 @@ void battle_create::zoomAndSpeed()
         if (GetKeyState(VK_ADD) & 0x8000 && GetKeyState(VK_LCONTROL) & 0x8000)               // CTRL + 
         {
             qa.camera->z = 0.0f;
-            memory::Write(&qa.camera->z, cameraAddress, sizeof(qa.camera->z));
+            memory::Write(&qa.camera->z, offsets.camera, sizeof(qa.camera->z));
+        //  LOG_ALWAYS(DEBUG, "CTRL + | qa.camera->x: " + to_string(qa.camera->x) + ", qa.camera->y: " + to_string(qa.camera->y) + ", qa.camera->z: " + to_string(qa.camera->z));
             return;
         }
         else if (GetKeyState(VK_SUBTRACT) & 0x8000 && GetKeyState(VK_LCONTROL) & 0x8000)     // CTRL - 
         {
             qa.camera->z += 0.5f;
-            memory::Write(&qa.camera->z, cameraAddress, sizeof(qa.camera->z));
+            memory::Write(&qa.camera->z, offsets.camera, sizeof(qa.camera->z));
+        //  LOG_ALWAYS(DEBUG, "CTRL - | qa.camera->x: " + to_string(qa.camera->x) + ", qa.camera->y: " + to_string(qa.camera->y) + ", qa.camera->z: " + to_string(qa.camera->z));
             return;
         }
 
@@ -744,15 +745,11 @@ void getAddresses()
         qa.gDataAll = reinterpret_cast<gameDataAllStruct*>(gDataAllAddress);
     }
 
-    if (offsets.camera)
-    {
-        cameraAddress = memory::Read(gameWindow.RomeTW_ALX_exe + offsets.camera);
-        qa.camera = reinterpret_cast<battleCamera*>(cameraAddress);
-    }
+    qa.camera = reinterpret_cast<battleCamera*>(offsets.camera);
 
     LOG_ALWAYS(RELEASE, "RomeTW_ALX_exe: " + to_string(gameWindow.RomeTW_ALX_exe) +
         ", gDataAllAddress: " + to_string(gDataAllAddress) +
-        ", cameraAddress: " + to_string(cameraAddress) + 
+        ", cameraAddress: " + to_string(offsets.camera) +
         ", gDataAll: " + boolStr(qa.gDataAll) +
         ", camera: " + boolStr(qa.camera)
     );

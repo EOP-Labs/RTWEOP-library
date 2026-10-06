@@ -164,13 +164,11 @@ void setNewCursor()
 
 void setGameCursorPos(int x, int y)
 {
-//	ImVec2 pos = getOurSize(617, 535);
-
-	coords* pos1 = reinterpret_cast<coords*>(0x02928D24);
+	coords* pos1 = reinterpret_cast<coords*>(startSettings.gameVersion == 1 ? 0x02928D24 : 0x02BAD96C);
 	pos1->xCoord = x;
 	pos1->yCoord = y;
 
-	coords* pos2 = reinterpret_cast<coords*>(0x02742128);
+	coords* pos2 = reinterpret_cast<coords*>(startSettings.gameVersion == 1 ? 0x02742128 : 0x029C7468);
 	pos2->xCoord = x;
 	pos2->yCoord = y;
 }

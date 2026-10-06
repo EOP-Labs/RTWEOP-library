@@ -70,11 +70,13 @@ HRESULT __fastcall Drawing::onDrawGameCursor(void* _this, int stub)
 
 //////////////////////////////////////////////////////////////////////
 // Рендер курсора   
+bool isCursorDraw = false;
 void __fastcall Drawing::onDrawGameCursorOnStratAndTacticMap(int param_1)
 {
 //	Hook::o_onDrawGameCursorOnStratAndTacticMap(param_1);
 //	if (offsets.stratMapCursor == param_1 + 0x90)
 	HOT_SEAT_CAMPAIGN.m_is_strat_map_draw = true;
+	isCursorDraw = true;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -105,7 +107,7 @@ void __cdecl Drawing::onGameDrawOnStratAndTacticMap(int param_1)
 {
 //	LOG_ALWAYS(BUGTEST, "Drawing::onGameDrawOnStratAndTacticMap");
 
-	if (HOT_SEAT_CAMPAIGN.m_is_strat_map_draw &&
+	if (isCursorDraw && HOT_SEAT_CAMPAIGN.m_is_strat_map_draw &&
 		GAME_FUNC(bool(__cdecl*)(), offsets.begin_scene_UI)()) {
 		draw();
 		o_onDrawGameCursorOnStratAndTacticMap(offsets.stratMapCursor - 0x90);
@@ -113,6 +115,7 @@ void __cdecl Drawing::onGameDrawOnStratAndTacticMap(int param_1)
 	}
 
 	o_onGameDrawOnStratAndTacticMap(param_1);
+	isCursorDraw = false;
 }
 
 // render в главном меню - новый   

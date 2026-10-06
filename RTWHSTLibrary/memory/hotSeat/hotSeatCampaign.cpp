@@ -123,9 +123,6 @@ void HOT_SEAT::onPseudoPreFactionTurnStart(factionStruct* faction)
 
 void HOT_SEAT::onNewGameStart(campaign* camp)
 {
-	if (startSettings.gameVersion == 2)// если это Steam версия, то отбой - временно   
-		return;
-
 	brokenSave(SAVE_FILE);
 	HOT_SEAT_CAMPAIGN = HOT_SEAT();
 	helper = helperStruct();
@@ -157,19 +154,13 @@ void HOT_SEAT::onCampaignMapLoaded(campaign* camp)
 
 void HOT_SEAT::brokenSave(int val)
 {
-	if (startSettings.gameVersion == 2)// если это Steam версия, то отбой - временно   
-		return;
-
 	if (!val) val = SAVE_FILE + 3;
 
 	unsigned short val_short = val;
 	size_t size = sizeof(val_short);
 
-	const DWORD load = 0x0040E703;
-	memory::Write(&val, load, size);
-
-	const DWORD save = 0x0040E9C6;
-	memory::Write(&val_short, save, size);
+	memory::Write(&val, offsets.loadFile, size);
+	memory::Write(&val_short, offsets.saveFile, size);
 }
 
 void HOT_SEAT::brokenSaveOnPreSave()

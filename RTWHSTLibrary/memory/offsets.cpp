@@ -12,9 +12,11 @@ void gameOffsets::init(int gameVer)
 		gDataAll                                            = 0x023381F0;
 		console                                             = 0x02763240;
 		stratPosition                                       = 0x007BB164;
-		camera                                              = 0x00514BB4;
+		camera                                              = 0x013434c4;
 		mod                                                 = 0x0101c3c0;
 		gameSaveStruct                                      = 0x0271B544;
+		loadFile											= 0x0040E703;
+		saveFile											= 0x0040E9C6;
 		///new_event.cpp
 		onGameInit                                          = 0x00406fbc;
 		onReadEDU                                           = 0x008d3554;
@@ -127,13 +129,13 @@ void gameOffsets::init(int gameVer)
 		onUngarrisonedFort                                  = 0x0083453c;
 		onLostLegionaryEagle                                = 0x00834560;
 		onCapturedLegionaryEagle                            = 0x00834584;
-		onRecapturedLegionaryEagle                          = 0x0;
+		onRecapturedLegionaryEagle                          = NULL;
 		onSenateExposure                                    = 0x008345a8;
 		onQuaestorInvestigationMinor                        = 0x008345cc;
 		onQuaestorInvestigation                             = 0x008345f0;
 		onQuaestorInvestigationMajor                        = 0x00834614;
-		onPopularSupportForOverthrow                        = 0x0;
-		onSenateReadyToOutlawFaction                        = 0x0;
+		onPopularSupportForOverthrow                        = NULL;
+		onSenateReadyToOutlawFaction                        = NULL;
 		onSenateOutlawsFaction                              = 0x00834638;
 		onCharacterSelected                                 = 0x008493d0;
 		onSettlementSelected                                = 0x00849460;
@@ -167,7 +169,7 @@ void gameOffsets::init(int gameVer)
 		onPreBattleScrollAdviceRequested                    = 0x00849828;
 		onNavalPreBattleScrollAdviceRequested               = 0x00849838;
 		onSettlementScrollAdviceRequested                   = 0x00849840;
-		onIdle                                              = 0x0;
+		onIdle                                              = NULL;
 		onAbandonShowMe                                     = 0x00849880;
 		onScriptedAdvice                                    = 0x00849890;
 		onDeclineAutomatedSettlementManagement              = 0x0084a1cb;
@@ -180,8 +182,8 @@ void gameOffsets::init(int gameVer)
 		onGovernorUnitTrained                               = 0x00840924;
 		onBuildingCompleted                                 = 0x00840960;
 		onGovernorBuildingCompleted                         = 0x00840a2c;
-		onPlugInCompleted                                   = 0x0;
-		onGovernorPlugInCompleted                           = 0x0;
+		onPlugInCompleted                                   = NULL;
+		onGovernorPlugInCompleted                           = NULL;
 		onAgentCreated                                      = 0x00840a68;
 		onGovernorAgentCreated                              = 0x00840a98;
 		onBuildingDestroyed                                 = 0x00840ac8;
@@ -312,12 +314,14 @@ void gameOffsets::init(int gameVer)
 	}
 	else if (gameVer == 2) //steam // стим версия будет "заполняться" постепенно   
 	{
-		gDataAll                                            = NULL;
+		gDataAll                                            = NULL;//другая реализация
 		console                                             = 0x029e8190;
 		stratPosition                                       = 0x007F7418;
-		camera                                              = NULL;
+		camera                                              = 0x015c9910;
 		mod                                                 = 0x010BEF20;
 		gameSaveStruct                                      = 0x018f214c;
+		loadFile											= 0x0041427E;
+		saveFile											= 0x004144E0;
 		///new_event.cpp
 		onGameInit                                          = 0x0040542a;
 		onReadEDU                                           = 0x00917d97;
@@ -327,14 +331,14 @@ void gameOffsets::init(int gameVer)
 		onSaveCreate                                        = 0x00421df9;
 		onSaveLoad                                          = 0x00d9f68e;
 		onKillFaction                                       = 0x004d130c;
-		onKillUnitInArmy                                    = 0x0723517;
+		onKillUnitInArmy                                    = 0x00723517;
 		onKillUnit                                          = 0x007beacc;
 		onKillCharacter                                     = 0x005823b1;
 		onTeleport                                          = 0x0058a7a2;
 		onActionMove                                        = 0x0058cbd0;
-		onAttackSettlement                                  = 0x00729962; //0x00729ad5
-		onAttackPort                                        = NULL;
-		onAttackFort                                        = NULL;
+		onAttackSettlement                                  = 0x00729962;
+		onAttackPort                                        = 0x00729c80;
+		onAttackFort                                        = 0x00729ad5;
 		onAttackArmy                                        = 0x007297c1;
 		onUnitLeavesArmy                                    = 0x004CA459;
 		onDisembark                                         = 0x00586587;
@@ -371,7 +375,7 @@ void gameOffsets::init(int gameVer)
 		onSetBattleUnitModels                               = 0x009200b2;
 		onCreateUnit2                                       = 0x009208e4;//0092076a
 		onGiveUnitToArmy                                    = 0x00722792;
-		onCreateUnit                                        = NULL;
+		onCreateUnit                                        = 0x00920427;
 		onSetBodyguardUnit                                  = 0x00722c03;
 		onCreateArmy                                        = 0x004cc5dc;
 		onRestorePointers                                   = 0x005b440f;
@@ -577,7 +581,7 @@ void gameOffsets::init(int gameVer)
 		onGetInstance                                       = 0x00413d0d;
 		onGetFactionByID                                    = 0x00456efe;
 		onHasTradeRights                                    = NULL;
-		onCampaignMapSaved                                  = NULL;
+		onCampaignMapSaved                                  = 0x0045824f;//??? 
 		onSaveFaction                                       = NULL;
 		onLoadFaction                                       = NULL;
 		FUN_00591bf8                                        = NULL;
