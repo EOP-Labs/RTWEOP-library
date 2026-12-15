@@ -45,6 +45,7 @@ std::string                     STARTER::m_hot_seat_tool_exe;
 std::string                     STARTER::m_full_path;
 const char*                     STARTER::m_target_exe;
 const char*                     STARTER::m_target_steam_exe;
+std::string                     STARTER::m_target_steam_exe_str;
 wchar_t*                        STARTER::m_w_target_exe;
 DWORD                           STARTER::m_process_ID;
 const char*                     STARTER::m_dll_path;
@@ -364,8 +365,12 @@ int STARTER::WinMain()
     launch_data.at("logLevel"      ).get_to(startSettings.logLevel);
     launch_data.at("debugExe"      ).get_to(m_debug_exe);
     launch_data.at("debugDll"      ).get_to(m_debug_dll);
+    launch_data.at("targetSteamExe").get_to(m_target_steam_exe_str);
 //  launch_data.at("gameVersion"   ).get_to(m_game_version);
     file_read.close();
+
+    m_target_steam_exe = m_target_steam_exe_str.c_str();
+    LOG_ALWAYS(RELEASE, "m_target_steam_exe: " + string(m_target_steam_exe));
 
     if (startSettings.ancLimit > 127)
     {
