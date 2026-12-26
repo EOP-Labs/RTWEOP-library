@@ -14,6 +14,7 @@ public:
     static string drawCombo();
     static string getAndPrintStratPosition();
     static void killPMOpercent(float percent);
+    static void check_bShowWindow();
 
     static string check(characterType type)
     {
@@ -29,10 +30,6 @@ public:
         }
     };
 };
-
-
-
-
 
 
 

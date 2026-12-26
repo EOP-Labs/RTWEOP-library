@@ -1553,15 +1553,23 @@ static struct helperMenu
 
 }helper;
 
-static void check_bShowWindow()
+string keymasterConsole::text = "";
+vector<character*> keymasterConsole::currentChars;
+bool keymasterConsole::isActive;
+
+void keymasterConsole::check_bShowWindow()
 {
     if (ImGui::IsKeyPressed(ImGuiKey_GraveAccent) && ImGui::IsKeyDown(ImGuiKey_LeftCtrl))
     {
+        currentChars.clear();
+        isActive = false;
+        helper.isNamedCharacter = false;
+        qa.selectGeneral = NULL;
         gameWindow.bShowWindow = !gameWindow.bShowWindow;
-        if (gameWindow.bShowWindow)
-        {
-        //  helper = helperMenu();    // Нужно подумать, где лучше обнулять - может при загрузке/выгрузке карты кампании???   
-        }
+    //  if (gameWindow.bShowWindow)
+    //  {
+    //      helper = helperMenu();    // Нужно подумать, где лучше обнулять - может при загрузке/выгрузке карты кампании???   
+    //  }
     }
 
     gameWindow.isLeftAlt = false;
@@ -1571,10 +1579,6 @@ static void check_bShowWindow()
     }
 }
 
-string keymasterConsole::text = "";
-vector<character*> keymasterConsole::currentChars;
-bool keymasterConsole::isActive;
-
 string keymasterConsole::getClickCharacterName()
 {
     if (!qa.stratPosition)
@@ -1582,6 +1586,8 @@ string keymasterConsole::getClickCharacterName()
 
     currentChars.clear();
     isActive = false;
+    helper.isNamedCharacter = false;
+    qa.selectGeneral = NULL;
 
     qa.xLocCoord = qa.stratPosition->x;
     qa.yLocCoord = qa.stratPosition->y;
@@ -1621,7 +1627,7 @@ string keymasterConsole::drawCombo()
     ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(90, 90, 90, 255));
     ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(120, 120, 120, 255));
 
-    if (ImGui::BeginCombo(text.c_str(), "", ImGuiComboFlags_NoPreview))
+    if (ImGui::BeginCombo("##clickCharCombo", text.c_str(), 0))
     {
         for (int i = 0; i < (int)currentChars.size(); i++)
         {
