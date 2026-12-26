@@ -7,6 +7,7 @@
 #include "Impl.h"
 #include "memory/hotSeat/hotSeatCampaign.h"
 #include "memory/hotSeat/createBattle.h"
+#include "console.h"
 
 BOOL   Drawing::bInit       = FALSE;    // Status of the initialization of ImGui.
 bool   Drawing::bDisplay    = true;     // Status of the menu display.
@@ -135,7 +136,7 @@ void Drawing::draw()
 
 	if (bDisplay)
 	{
-		draw_main();
+		keymasterConsole::drawConsole();
 	}
 
 	// Render toasts on top of everything, at the end of your code!

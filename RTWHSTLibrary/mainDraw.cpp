@@ -25,6 +25,7 @@
 #include "tacticalMapViewer.h"
 #include "eopSettlements.h"
 #include "Hook.h"
+#include "console.h"
 
 using json = nlohmann::json;
 
@@ -1570,7 +1571,110 @@ static void check_bShowWindow()
     }
 }
 
-void draw_main()
+string keymasterConsole::text = "";
+vector<character*> keymasterConsole::currentChars;
+bool keymasterConsole::isActive;
+
+string keymasterConsole::getClickCharacterName()
+{
+    if (!qa.stratPosition)
+        return "null";
+
+    currentChars.clear();
+    isActive = false;
+
+    qa.xLocCoord = qa.stratPosition->x;
+    qa.yLocCoord = qa.stratPosition->y;
+
+    if (!qa.campaignStruct)
+        return "null";
+
+    for (int f = 0; f < 21; f++)
+    {
+        factionStruct* faction = qa.campaignStruct->factionsSortedByID[f];
+        if (!faction)
+            continue;
+
+        for (int c = 0; c < faction->numOfCharacters; c++)
+        {
+            character* currentChar = faction->characters[c];
+            if (qa.xLocCoord == currentChar->xCoord && qa.yLocCoord == currentChar->yCoord)
+            {
+                currentChars.push_back(currentChar);
+                qa.selectGeneral = currentChar->genChar;
+                text = uniStringToStr(currentChar->genChar->localizedFullName) + "(" + string(currentChar->genChar->fullName) + ")" + check((characterType)currentChar->genChar->gen->genType->type);
+                isActive = true;
+            }
+        }
+    }
+
+    return "null";
+}
+
+string keymasterConsole::drawCombo()
+{
+    if (!isActive || currentChars.empty())
+        return "null";
+
+    ImGui::PushStyleColor(ImGuiCol_Text, IM_COL32(255, 200, 100, 255));
+    ImGui::PushStyleColor(ImGuiCol_FrameBg, IM_COL32(60, 60, 60, 255));
+    ImGui::PushStyleColor(ImGuiCol_Header, IM_COL32(90, 90, 90, 255));
+    ImGui::PushStyleColor(ImGuiCol_HeaderHovered, IM_COL32(120, 120, 120, 255));
+
+    if (ImGui::BeginCombo(text.c_str(), "", ImGuiComboFlags_NoPreview))
+    {
+        for (int i = 0; i < (int)currentChars.size(); i++)
+        {
+            character* ch    = currentChars[i];
+            string itemLabel = uniStringToStr(ch->genChar->localizedFullName) + "(" + string(ch->genChar->fullName) + ")" + check((characterType)ch->genChar->gen->genType->type);
+
+            if (ImGui::Selectable(itemLabel.c_str(), false))
+            {
+                qa.selectGeneral = ch->genChar;
+                text = uniStringToStr(ch->genChar->localizedFullName) + "(" + string(ch->genChar->fullName) + ")" + check((characterType)ch->genChar->gen->genType->type);
+                helper.isNamedCharacter = qa.selectGeneral && qa.selectGeneral->gen && (qa.selectGeneral->gen->genType->type == NAMED_CHARACTER || qa.selectGeneral->gen->genType->type == GENERAL);
+            }
+        }
+        ImGui::EndCombo();
+    }
+    ImGui::PopStyleColor(4);
+
+    return text;
+}
+
+string keymasterConsole::getAndPrintStratPosition()
+{
+    if (qa.stratPosition && qa.stratPosition->x >= 0 && qa.stratPosition->y >= 0)
+    {
+        string coords = to_string(qa.stratPosition->x) + ", " + to_string(qa.stratPosition->y);
+        return coords;
+    }
+    return "null, null";
+}
+
+void keymasterConsole::killPMOpercent(float percent)
+{
+    if (!qa.selectGeneral) 
+        return;
+
+    LOG_ALWAYS(BUGTEST, desTab.PMOpercent);
+    struct stackStruct* army = qa.selectGeneral->gen->armyLeaded;
+    if (!army) 
+        return;
+
+    for (int u = 0; u < army->numOfUnits; u++)
+    {
+        unit* un = army->units[u];
+        float minusSoldierCount_f = (float)un->SoldierCountStrat / 100.0f * percent;
+        int   minusSoldierCount_i = static_cast<int>(round(minusSoldierCount_f));
+        if (un->SoldierCountStrat - minusSoldierCount_i > 3)
+        {
+            un->SoldierCountStrat = un->SoldierCountStrat - minusSoldierCount_i;
+        }
+    }
+}
+
+void keymasterConsole::drawConsole()
 {
 	if (gameWindow.controlsDisabled && !ImGui::IsWindowFocused(ImGuiFocusedFlags_AnyWindow))
 	{
@@ -1623,14 +1727,14 @@ void draw_main()
     if (gameCursor)
     {
         string coordsMStr = to_string(gameCursor->previousPosition.xCoord) + ", " + to_string(gameCursor->previousPosition.yCoord);
-        ImGui::TextColored(ImColor(44, 234, 86, 255), "Monitor cursor pos");
+        ImGui::TextColored(ImColor(44, 234, 86, 255), desTab.monitorCoords.c_str());
         ImGui::SameLine();
         ImGui::TextColored(ImColor(208, 206, 92, 255), coordsMStr.c_str());
     }
     if (!gameWindow.mouseAtImgui && coordsStr != "null, null" && ImGui::IsMouseClicked(0))
     {
         helper.coordsClick = to_string(qa.xLocCoord) + ", " + to_string(qa.yLocCoord);
-        LOG_ALWAYS(BUGTEST, "click on the map: " + helper.coordsClick);
+        LOG_ALWAYS(BUGTEST, desTab.selCoords + helper.coordsClick);
         helper.ClickCharacter = getClickCharacterName();
         helper.isNamedCharacter = qa.selectGeneral && qa.selectGeneral->gen &&(qa.selectGeneral->gen->genType->type == NAMED_CHARACTER || qa.selectGeneral->gen->genType->type == GENERAL);
     }
@@ -1650,17 +1754,15 @@ void draw_main()
     {
     	ImGui::TextColored(ImColor(44, 234, 86, 255), desTab.selChar.c_str());
     	ImGui::SameLine();
-    	ImGui::TextColored(ImColor(208, 206, 92, 255), helper.ClickCharacter.c_str());
-    	
-    	if (helper.isNamedCharacter)
-    	{
-            if (ImGui::Button(desTab.PMOpercent.c_str()))
-            {
-                LOG_ALWAYS(BUGTEST, desTab.PMOpercent);
-                killPMOpercent(10.0f);
-    		}
-    	}
+    //	ImGui::TextColored(ImColor(208, 206, 92, 255), helper.ClickCharacter.c_str());
     }
+    helper.ClickCharacter = drawCombo();
+
+    if (helper.isNamedCharacter && ImGui::Button(desTab.PMOpercent.c_str()))
+    {
+        killPMOpercent(10.0f);
+    }
+
     if (ImGui::Checkbox(u8"enableDebugInfo", &helper.enableDebugInfo))
     {
         LOG_ALWAYS(BUGTEST, "enableDebugInfo: " + boolStr(helper.enableDebugInfo));

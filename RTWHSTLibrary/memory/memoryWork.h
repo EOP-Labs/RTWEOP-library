@@ -9,11 +9,7 @@ void log_always(bool print, std::string text);
 void log_reminder(std::string text);
 
 void getAddresses();
-std::string getAndPrintStratPosition();
-std::string getClickCharacterName();
-void killPMOpercent(float percent);
 std::string boolStr(bool result);
-void draw_main();
 void setLanguageDLL();
 
 struct launchSettings

@@ -134,6 +134,9 @@
     <ClInclude Include="differentFunctions\log.h">
       <Filter>source\differentFunctions</Filter>
     </ClInclude>
+    <ClInclude Include="console.h">
+      <Filter>source</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp">

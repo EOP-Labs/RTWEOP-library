@@ -14,6 +14,7 @@
 #include "../helper_functions.h"
 #include "createBattle.h"
 #include "../events/new_event.h"
+#include <map>
 
 using namespace std;
 typedef unsigned char undefined;
@@ -626,73 +627,9 @@ void onCampaignMapUnloaded()
     {
         qa.campaignStruct = NULL;
         qa.currentFaction = NULL;
-        qa.stratPosition = NULL;
-        qa.selectGeneral = NULL;
+        qa.stratPosition  = NULL;
+        qa.selectGeneral  = NULL;
         new_events::onCampaignMapUnloaded();
-    }
-}
-
-string getClickCharacterName()
-{
-    if (!(qa.stratPosition && qa.stratPosition->x && qa.stratPosition->y)) 
-        return "null";
-
-    qa.xLocCoord = qa.stratPosition->x;
-    qa.yLocCoord = qa.stratPosition->y;
- 
-    if (!qa.campaignStruct) 
-        return "null";
-
-    string text = "";
-    for (int f = 0; f < 21; f++)
-    {
-        factionStruct* faction = qa.campaignStruct->factionsSortedByID[f];
-        if (!faction) 
-            continue;
-
-        for (int c = 0; c < faction->numOfCharacters; c++)
-        {
-            character* currentChar = faction->characters[c];
-            if (qa.xLocCoord == currentChar->xCoord && qa.yLocCoord == currentChar->yCoord)
-            {
-                qa.selectGeneral = currentChar->genChar;
-                text = text + qa.selectGeneral->fullName + "(" + faction->factSmDescr->facName + ")";
-                return text;
-            }
-        }
-    }
-
-    return "null";
-}
-
-string getAndPrintStratPosition()
-{
-    if (qa.stratPosition && qa.stratPosition->x >= 0 && qa.stratPosition->y >= 0)
-    {
-        string coords = to_string(qa.stratPosition->x) + ", " + to_string(qa.stratPosition->y);
-        return coords;
-    }
-    return "null, null";
-}
-
-void killPMOpercent(float percent)
-{
-    if (!qa.selectGeneral) return;
-
-    struct stackStruct* army = qa.selectGeneral->gen->armyLeaded;
-    if (!army) return;
-
-    for (int u = 0; u < army->numOfUnits; u++)
-    {
-        unit* un = army->units[u];
-
-        float minusSoldierCount_f = (float)un->SoldierCountStrat / 100.0f * percent;
-        int   minusSoldierCount_i = static_cast<int>(round(minusSoldierCount_f));
-
-        if (un->SoldierCountStrat - minusSoldierCount_i > 3)
-        {
-            un->SoldierCountStrat = un->SoldierCountStrat - minusSoldierCount_i;
-        }
     }
 }
 

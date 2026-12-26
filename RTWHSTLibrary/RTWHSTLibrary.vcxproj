@@ -243,6 +243,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="console.h" />
     <ClInclude Include="differentFunctions\dm_assert.h" />
     <ClInclude Include="differentFunctions\encryption.h" />
     <ClInclude Include="differentFunctions\log.h" />

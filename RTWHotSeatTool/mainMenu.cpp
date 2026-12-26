@@ -369,6 +369,7 @@ int STARTER::WinMain()
 //  launch_data.at("gameVersion"   ).get_to(m_game_version);
     file_read.close();
 
+
     m_target_steam_exe = m_target_steam_exe_str.c_str();
     LOG_ALWAYS(RELEASE, "m_target_steam_exe: " + string(m_target_steam_exe));
 

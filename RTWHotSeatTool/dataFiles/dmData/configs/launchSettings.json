@@ -2,10 +2,13 @@
     "ancillaryLimit": 16,
     "debugDll": false,
     "debugExe": false,
+    "disableBuildingCapturedMessage": true,
     "gameVersion": 1,
     "hideLauncher": false,
     "language": "RU",
     "logLevel": 4,
     "mainHotSeat": "Тестовая сборка",
-    "playMusic": true
+    "playMusic": true,
+    "standardSave": true,
+    "targetSteamExe": "testappa.exe"
 }

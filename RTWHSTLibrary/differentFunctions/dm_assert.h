@@ -32,8 +32,9 @@ struct descriptionTab
     string battle1            = "Битва создается: ";
     string battle2            = "Битва создана: ";
     string kConsole           = "Консоль ключника";
-    string consVer            = "ver. 0.0.1";
+    string consVer            = "v_0.07";
     string stratCoords        = "Координаты страт карты: ";
+    string monitorCoords      = "Координаты курсора монитора";
     string selCoords          = "Выбраны координаты: ";
     string selChar            = "Выбраны персонаж: ";
     string PMOpercent         = "Отнять -10% за отступление";
