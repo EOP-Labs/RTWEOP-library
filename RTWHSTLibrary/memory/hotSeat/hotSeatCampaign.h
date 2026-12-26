@@ -5,15 +5,33 @@
 using namespace std;
 
 #define SAVE_FILE (0xbbfc)
+typedef struct IDirect3DTexture9* LPDIRECT3DTEXTURE9, * PDIRECT3DTEXTURE9;
+typedef string MESSAGE_MATRIX[21][21];
 
 struct HS_FACTION
 {
 
 };
 
-typedef string MESSAGE_MATRIX[21][21];
+class PMO
+{
+public:
+	static vector<string>       m_pmo;
+	static namedCharacter*      m_selected_character;
+	static coords*              m_start_coords;
+	static PDIRECT3DTEXTURE9    m_texture;
+	static bool                 m_is_open_button;
+	static bool                 m_is_pmo;
 
-struct HOT_SEAT
+	static void                 onCharacterSelected(namedCharacter* selectedChar, int_32 action, coords* coords, int_32 region_id);
+	static void                 onScrollOpened(char* resourceDescription);
+	static void                 onScrollClosed(char* resourceDescription);
+	static void                 drawPMO();
+	static void                 save();
+	static void                 loadTexture();
+};
+
+struct HOT_SEAT : protected PMO
 {
 	HOT_SEAT();
 
@@ -163,6 +181,14 @@ struct HOT_SEAT
 		{
 			m_file_requester_scroll = open;
 		}
+		if (open)
+		{
+			onScrollOpened(resourceDescription);
+		}
+		else
+		{
+			onScrollClosed(resourceDescription);
+		}
 	}
 
 	void checkMessage()
@@ -209,6 +235,10 @@ struct saveFilesS
 	}
 };
 extern saveFilesS saveFiles;
+
+
+
+
 
 
 

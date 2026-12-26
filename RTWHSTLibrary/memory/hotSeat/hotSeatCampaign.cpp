@@ -504,7 +504,7 @@ void HOT_SEAT::drawMenu()
 	drawPlayersButton();
 	drawPlayersList();
 	setOwnerTooltip();
-
+	drawPMO();
 
 	if (!m_open_menu)
 		return;
@@ -819,7 +819,7 @@ void HOT_SEAT::drawPlayersList()
 		return;
 
 
-	RECT rect = gameWindow.rect;
+//	RECT rect = gameWindow.rect;
 	ImVec2 imgSize = getOurSize(3, 3);
 	ImVec2 scrollSize = getOurSize(635, 785);
 
@@ -941,23 +941,70 @@ void HOT_SEAT::drawWriteMessage(int sender, int recipient)
 	ImGui::EndChild();
 }
 
+vector<string> PMO::m_pmo;
+namedCharacter* PMO::m_selected_character = nullptr;
+coords* PMO::m_start_coords = nullptr;
+PDIRECT3DTEXTURE9 PMO::m_texture = nullptr;
+bool PMO::m_is_open_button = false;
+bool PMO::m_is_pmo = false;
+
+void PMO::onCharacterSelected(namedCharacter* selectedChar, int_32 action, coords* coords, int_32 region_id)
+{
+	m_selected_character = selectedChar;
+	m_start_coords       = coords;
+}
+
+void PMO::onScrollOpened(char* resourceDescription)
+{
+	loadTexture();
+	m_is_open_button = true;
+}
+
+void PMO::onScrollClosed(char* resourceDescription)
+{
+	m_is_open_button = false;
+	unloadTexture(m_texture);
+}
+
+void PMO::drawPMO()
+{
+	if (!m_is_open_button || !m_texture)
+		return;
+
+	ImVec2 scrollSize = getOurSize(60, 60);
+	ImVec2 imgSize    = getOurSize(50, 50);
+
+	ImGui::SetNextWindowPos(imgSize, ImGuiCond_Always);
+	ImGui::SetNextWindowSize(scrollSize);
+	ImGui::Begin("m_is_open_button", &m_is_open_button, ImGuiWindowFlags_NoDecoration);
+
+	ImVec2 pos = ImGui::GetMousePos();
+	ImGui::Image(m_texture, imgSize);
+
+	ImGui::SetCursorPos(pos);
+	if (beginOurTooltip(ImVec2(getOurSizeX(54), imgSize.y), "Set PMO") && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+	{
+		LOG_ALWAYS(RELEASE, "PMO::drawPMO()");
+	}
+
+	ImGui::End();
+}
+
+void PMO::save()
+{
+	if (m_pmo.empty())
+		return;
 
 
 
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void PMO::loadTexture()
+{
+	int my_image_width  = 0;
+	int my_image_height = 0;
+	LOAD_TEXTURE("dmData/images/battleOptions.tga", &m_texture, &my_image_width, &my_image_height);
+}
 
 
 

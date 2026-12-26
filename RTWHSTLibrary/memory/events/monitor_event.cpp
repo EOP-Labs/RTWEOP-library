@@ -1088,6 +1088,7 @@ void __thiscall monitor_event::onCharacterSelected(void* _this, namedCharacter* 
 {
 	LOG_ALWAYS(DEVELOPMENT, "monitor_event::onCharacterSelected(" + string(selectedChar->fullName) + ")");
 	o_CharacterSelected(_this, selectedChar, action, coords, region_id);
+	PMO::onCharacterSelected(selectedChar, action, coords, region_id);
 }
 
 static bool print_capabilities = true;

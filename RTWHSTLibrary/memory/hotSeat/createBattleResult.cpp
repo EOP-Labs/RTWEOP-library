@@ -443,10 +443,12 @@ void transferBattleResult(battleDataS* battle)
         {
             if (isPMO)
             {
+                PMO::m_is_pmo = true;
                 LOG_ALWAYS(RELEASE, "PMO true");
             }
             else
             {
+                PMO::m_is_pmo = false;
                 LOG_ALWAYS(RELEASE, "PMO false");
             }
         }
