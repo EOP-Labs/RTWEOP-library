@@ -10,5 +10,6 @@
     "mainHotSeat": "Тестовая сборка",
     "playMusic": true,
     "standardSave": true,
-    "targetSteamExe": "testappa.exe"
+    "targetSteamExe": "testappa.exe",
+	"commonDeploymentZonesInSieges": true
 }

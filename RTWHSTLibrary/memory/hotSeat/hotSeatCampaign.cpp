@@ -214,6 +214,8 @@ bool HOT_SEAT::onLoad(string savePath)
 	result.at("never_withdraw"      ).get_to(m_never_withdraw);
 	result.at("candidate_marry"     ).get_to(m_candidate_marry);
 
+//	result.at("pmo"                 ).get_to(m_pmo);
+
 	json mesJ = NULL;
 	result.at("messages").get_to(mesJ);
 	for (int f = 0; f < 21; f++)
@@ -304,6 +306,7 @@ bool HOT_SEAT::onSave(string savePath)
 	data["log_for_save"]         = m_log_for_save;
 	data["never_withdraw"]       = m_never_withdraw;
 	data["candidate_marry"]      = m_candidate_marry;
+//	data["pmo"]                  = m_pmo;
 
 	json dataA = json::array();
 	for (int f = 0; f < 21; f++)
@@ -941,50 +944,78 @@ void HOT_SEAT::drawWriteMessage(int sender, int recipient)
 	ImGui::EndChild();
 }
 
-vector<string> PMO::m_pmo;
-namedCharacter* PMO::m_selected_character = nullptr;
-coords* PMO::m_start_coords = nullptr;
-PDIRECT3DTEXTURE9 PMO::m_texture = nullptr;
+
+
+bool PMO::m_is_enabled = false;
 bool PMO::m_is_open_button = false;
 bool PMO::m_is_pmo = false;
+int PMO::m_status = 0;
+map<string, string> PMO::m_pmo;
+namedCharacter PMO::m_selected_character;
+coords PMO::m_start_coords;
+PDIRECT3DTEXTURE9 PMO::m_texture = nullptr;
 
 void PMO::onCharacterSelected(namedCharacter* selectedChar, int_32 action, coords* coords, int_32 region_id)
 {
-	m_selected_character = selectedChar;
-	m_start_coords       = coords;
+	if (!m_is_enabled) return;
+
+	m_selected_character = *selectedChar;
+	m_start_coords       = *coords;
+	m_status             = 0;
 }
 
 void PMO::onScrollOpened(char* resourceDescription)
 {
+	if (!m_is_enabled) return;
+
+	if (strcmp(resourceDescription, "own_named_character_info_scroll") != 0) return;
 	loadTexture();
 	m_is_open_button = true;
 }
 
 void PMO::onScrollClosed(char* resourceDescription)
 {
+	if (!m_is_enabled) return;
+
 	m_is_open_button = false;
 	unloadTexture(m_texture);
+	m_texture = nullptr;
 }
 
 void PMO::drawPMO()
 {
-	if (!m_is_open_button || !m_texture)
+	if (!m_is_enabled) return;
+
+	if (!m_is_open_button || !m_texture || !qa.stratPosition)
 		return;
 
-	ImVec2 scrollSize = getOurSize(60, 60);
-	ImVec2 imgSize    = getOurSize(50, 50);
 
-	ImGui::SetNextWindowPos(imgSize, ImGuiCond_Always);
+	ImVec2 scrollSize = getOurSize(60, 60);
+	ImVec2 imgPos     = getOurSize(650, 60);
+
+	ImGui::SetNextWindowPos(imgPos, ImGuiCond_Always);
 	ImGui::SetNextWindowSize(scrollSize);
 	ImGui::Begin("m_is_open_button", &m_is_open_button, ImGuiWindowFlags_NoDecoration);
 
-	ImVec2 pos = ImGui::GetMousePos();
-	ImGui::Image(m_texture, imgSize);
+	ImVec2 pos = ImGui::GetCursorPos();
+	ImGui::Image(m_texture, imgPos);
 
 	ImGui::SetCursorPos(pos);
-	if (beginOurTooltip(ImVec2(getOurSizeX(54), imgSize.y), "Set PMO") && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
+	if (beginOurTooltip(ImVec2(getOurSizeX(54), imgPos.y), "Set PMO") && ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 	{
-		LOG_ALWAYS(RELEASE, "PMO::drawPMO()");
+		if (m_status == 0)
+		{
+			LOG_ALWAYS(RELEASE, "PMO::drawPMO(m_status == 0)");
+			m_status++;
+		}
+		else if (m_status == 1)
+		{
+			LOG_ALWAYS(RELEASE, "PMO::drawPMO(m_status == 1)");
+			string key = to_string(m_start_coords.xCoord) + "_" + to_string(m_start_coords.yCoord);
+			string val = to_string(qa.stratPosition->x)   + "_" + to_string(qa.stratPosition->y);
+			m_pmo[key] = val;
+		}
+
 	}
 
 	ImGui::End();
@@ -992,18 +1023,20 @@ void PMO::drawPMO()
 
 void PMO::save()
 {
+	if (!m_is_enabled) return;
+
 	if (m_pmo.empty())
 		return;
-
-
-
 }
 
 void PMO::loadTexture()
 {
+	if (!m_is_enabled) return;
+
+	if (m_texture) return;
 	int my_image_width  = 0;
 	int my_image_height = 0;
-	LOAD_TEXTURE("dmData/images/battleOptions.tga", &m_texture, &my_image_width, &my_image_height);
+	LOAD_TEXTURE("dmData/images/loupe.tga", &m_texture, &my_image_width, &my_image_height);
 }
 
 

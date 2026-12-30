@@ -2,6 +2,7 @@
 #include "..\helper_functions.h"
 #include "../../differentFunctions/stringThings.h"
 #include "../../differentFunctions/encryption.h"
+#include <map>
 using namespace std;
 
 #define SAVE_FILE (0xbbfc)
@@ -10,28 +11,29 @@ typedef string MESSAGE_MATRIX[21][21];
 
 struct HS_FACTION
 {
-
 };
 
 class PMO
 {
 public:
-	static vector<string>       m_pmo;
-	static namedCharacter*      m_selected_character;
-	static coords*              m_start_coords;
-	static PDIRECT3DTEXTURE9    m_texture;
-	static bool                 m_is_open_button;
-	static bool                 m_is_pmo;
+	static bool                     m_is_enabled;
+	static bool                     m_is_open_button;
+	static bool                     m_is_pmo;
+	static int                      m_status;
+	static std::map<string, string> m_pmo;
+	static namedCharacter           m_selected_character;
+	static coords                   m_start_coords;
+	static PDIRECT3DTEXTURE9        m_texture;
 
-	static void                 onCharacterSelected(namedCharacter* selectedChar, int_32 action, coords* coords, int_32 region_id);
-	static void                 onScrollOpened(char* resourceDescription);
-	static void                 onScrollClosed(char* resourceDescription);
-	static void                 drawPMO();
-	static void                 save();
-	static void                 loadTexture();
+	static void                     onCharacterSelected(namedCharacter* selectedChar, int_32 action, coords* coords, int_32 region_id);
+	static void                     onScrollOpened(char* resourceDescription);
+	static void                     onScrollClosed(char* resourceDescription);
+	static void                     drawPMO();
+	static void                     save();
+	static void                     loadTexture();
 };
 
-struct HOT_SEAT : protected PMO
+struct HOT_SEAT : public PMO
 {
 	HOT_SEAT();
 

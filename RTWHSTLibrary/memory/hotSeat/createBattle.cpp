@@ -247,7 +247,7 @@ static bool checkBattleArea()
     return true;
 }
 
-static string writeBattleSection(factionStruct* fac, battleSide& side)
+static string writeBattleSection(factionStruct* fac, battleSide& side, battleDataS* battle)
 {
     int facArmy = 0;
     string battleSection = "\n";
@@ -259,11 +259,21 @@ static string writeBattleSection(factionStruct* fac, battleSide& side)
             battleSection = battleSection + "\narmy	" + fac->factSmDescr->facName + ", " + to_string(facArmy) + ", supporting_armies 0\n\n";
             facArmy++;
 
-            int coordsPairsNum = side.armies[a].deploymentArea->coordsNum;
-            float* coords = side.armies[a].deploymentArea->coordsPairs;
-            for (int k = 0; k < coordsPairsNum; k++)
+            if (startSettings.deploymentZones && !army->settlement && (battle->battleType == SIEGE || battle->battleType == SALLY))
             {
-                battleSection = battleSection + "deployment_area_point	" + to_string(coords[k * 2]) + ", " + to_string(coords[k * 2 + 1]) + "\n";
+                battleSection = battleSection + "deployment_area_point	1000.000000, 1000.000000\n";
+                battleSection = battleSection + "deployment_area_point	1000.000000, -1000.000000\n";
+                battleSection = battleSection + "deployment_area_point	-1000.000000, -1000.000000\n";
+                battleSection = battleSection + "deployment_area_point	-1000.000000, 1000.000000\n";
+            }
+            else
+            {
+                int coordsPairsNum = side.armies[a].deploymentArea->coordsNum;
+                float* coords = side.armies[a].deploymentArea->coordsPairs;
+                for (int k = 0; k < coordsPairsNum; k++)
+                {
+                    battleSection = battleSection + "deployment_area_point	" + to_string(coords[k * 2]) + ", " + to_string(coords[k * 2 + 1]) + "\n";
+                }
             }
 
             for (int u = 0; u < army->numOfUnits; u++)
@@ -422,8 +432,11 @@ static void createBattleFile(int state)
     string defending = getBattleAlliance(true);
 
 
-    battleText = battleText + "alliance	can_deploy	can_view    can_delay	" + attacking + "attacking\n"
-        "alliance	can_deploy	can_view 	can_delay	" + defending + "defending\n\n";
+//  battleText = battleText + "alliance	can_deploy	can_view    can_delay	" + attacking + "attacking\n"
+//                            "alliance	can_deploy	can_view 	can_delay	" + defending + "defending\n\n";
+    //фикс улета камеры на тактике   
+    battleText = battleText + "alliance	can_deploy	" + attacking + "attacking\n"
+                              "alliance	can_deploy	" + defending + "defending\n\n";
 
 
 
@@ -437,7 +450,7 @@ static void createBattleFile(int state)
             string facName = side.armies[a].stack->faction->factSmDescr->facName;
             if (notDouble.find("_" + facName + "_") == string::npos)
             {
-                battleText = battleText + writeBattleSection(side.armies[a].stack->faction, side);
+                battleText = battleText + writeBattleSection(side.armies[a].stack->faction, side, battle);
             }
             notDouble = notDouble + "_" + facName + "_";
         }

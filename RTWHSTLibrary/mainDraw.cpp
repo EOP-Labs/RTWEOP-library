@@ -1417,6 +1417,7 @@ void setLanguageDLL()
     dataL.at("gameVersion"                   ).get_to(startSettings.gameVersion);
     dataL.at("disableBuildingCapturedMessage").get_to(startSettings.disableBuildingCapturedMessage);
     dataL.at("standardSave"                  ).get_to(startSettings.standardSave);
+    dataL.at("commonDeploymentZonesInSieges" ).get_to(startSettings.deploymentZones);
 
     LOG.setLogLevel(LOG_LEVEL(startSettings.logLevel));
     /**/

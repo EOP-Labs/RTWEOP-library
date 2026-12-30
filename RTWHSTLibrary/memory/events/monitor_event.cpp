@@ -1087,8 +1087,8 @@ void __thiscall monitor_event::onSenateOutlawsFaction(void* _this, factionStruct
 void __thiscall monitor_event::onCharacterSelected(void* _this, namedCharacter* selectedChar, int_32 action, coords* coords, int_32 region_id)
 {
 	LOG_ALWAYS(DEVELOPMENT, "monitor_event::onCharacterSelected(" + string(selectedChar->fullName) + ")");
-	o_CharacterSelected(_this, selectedChar, action, coords, region_id);
 	PMO::onCharacterSelected(selectedChar, action, coords, region_id);
+	o_CharacterSelected(_this, selectedChar, action, coords, region_id);
 }
 
 static bool print_capabilities = true;
